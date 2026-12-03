@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 
-<body>
+<body id="top">
 
-    <!-- 2-Second Splash Screen (Tulad ng layout sa reference) -->
+    <!-- 2-Second Splash Screen -->
     <div id="splashScreen" class="splash">
         <div class="splash-top-banner">
             <span>SAINT PHILOMENE OF ALCALA, INC.</span>
@@ -25,7 +25,7 @@
     </div>
 
     <!-- HEADER AND NAVIGATION WITH CAMPUS BACKGROUND -->
-    <header>
+    <header id="mainHeader">
         <div class="brand-group">
             <img src="SPA LOGO.jpg" alt="Saint Philomene of Alcala, Inc. Official Seal" class="header-logo">
             <div>
@@ -36,6 +36,7 @@
 
         <nav aria-label="Main">
             <ul>
+                <li><a href="#top" id="homeLink">Home</a></li>
                 <li><a href="#notices">Notices</a></li>
                 <li><a href="#deadlines">Deadlines</a></li>
                 <li><a href="#submit">Post a Notice</a></li>
@@ -43,9 +44,9 @@
         </nav>
 
         <div class="top-controls">
-            <button id="modeBtn" class="mode-btn" type="button">Dark Mode</button>
+            <button id="modeBtn" class="mode-btn" type="button" aria-label="Toggle dark or light mode" title="Toggle theme"></button>
             <button id="loginBtn" class="login-btn" type="button">Log in</button>
-            <button id="registerBtn" class="accent-btn" type="button">Register</button>
+            <button id="registerBtn" class="register-btn" type="button">Register</button>
             <button id="logoutBtn" class="logout-btn" type="button" style="display: none;">Log out</button>
         </div>
     </header>
@@ -246,7 +247,7 @@
         <p>&copy; 2026 Campus Notices</p>
     </footer>
 
-    <!-- Log In / Create Account Popup -->
+    <!-- Log In / Create Account Screen (Plain Background) -->
     <div id="authModal" class="modal">
         <div class="modal-box">
             <div class="modal-top">
@@ -267,7 +268,7 @@
                 <input type="password" id="loginPass" required>
 
                 <p id="loginMsg" class="form-msg"></p>
-                <button type="submit" class="accent-btn submit-full">Log in</button>
+                <button type="submit" class="register-btn submit-full">Log in</button>
             </form>
 
             <form id="createForm" class="form" style="display: none;">
@@ -281,7 +282,7 @@
                 <input type="password" id="createPass" required>
 
                 <p id="createMsg" class="form-msg"></p>
-                <button type="submit" class="accent-btn submit-full">Create Account</button>
+                <button type="submit" class="register-btn submit-full">Create Account</button>
             </form>
         </div>
     </div>

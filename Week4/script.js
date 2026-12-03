@@ -4,26 +4,102 @@ setTimeout(() => {
   if (splash) splash.classList.add("hidden");
 }, 2000);
 
-// 2. Dark / Light mode toggle (persisted in localStorage)
+// 2. Aesthetic click color flash on all buttons & nav links
+document.querySelectorAll("button, nav a").forEach((el) => {
+  el.addEventListener("pointerdown", () => {
+    el.classList.add("clicked");
+  });
+
+  const clearClicked = () => el.classList.remove("clicked");
+  el.addEventListener("pointerup", () => setTimeout(clearClicked, 160));
+  el.addEventListener("pointerleave", clearClicked);
+  el.addEventListener("pointercancel", clearClicked);
+});
+
+// 3. Facebook-style auto-hide / auto-show header on scroll
+const mainHeader = document.getElementById("mainHeader");
+let lastScrollY = window.scrollY;
+let scrollTicking = false;
+
+function handleHeaderScroll() {
+  const currentScrollY = window.scrollY;
+  const authOpen = document.getElementById("authModal")?.style.display === "flex";
+
+  if (authOpen || currentScrollY <= 80) {
+    mainHeader.classList.remove("header-hidden");
+  } else if (currentScrollY > lastScrollY + 6) {
+    mainHeader.classList.add("header-hidden");
+  } else if (currentScrollY < lastScrollY - 6) {
+    mainHeader.classList.remove("header-hidden");
+  }
+
+  lastScrollY = Math.max(0, currentScrollY);
+  scrollTicking = false;
+}
+
+window.addEventListener(
+  "scroll",
+  () => {
+    if (!scrollTicking) {
+      window.requestAnimationFrame(handleHeaderScroll);
+      scrollTicking = true;
+    }
+  },
+  { passive: true }
+);
+
+// Home link scrolls cleanly to top and ensures header is visible
+const homeLink = document.getElementById("homeLink");
+if (homeLink) {
+  homeLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    mainHeader.classList.remove("header-hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+// 4. Dark / Light mode toggle (Half-moon in Light Mode, Sun in Dark Mode)
 const modeBtn = document.getElementById("modeBtn");
 
-function updateModeText() {
+const HALF_MOON_SVG = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3a9 9 0 0 0 0 18A9 9 0 0 0 12 3zm0 2.2A6.8 6.8 0 0 1 12 18.8V5.2z" fill="#ffffff"/>
+  </svg>
+`;
+
+const SUN_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="#ffd28a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.5" fill="#ffd28a" stroke="none"/>
+    <line x1="12" y1="2.5" x2="12" y2="5"/>
+    <line x1="12" y1="19" x2="12" y2="21.5"/>
+    <line x1="2.5" y1="12" x2="5" y2="12"/>
+    <line x1="19" y1="12" x2="21.5" y2="12"/>
+    <line x1="5.28" y1="5.28" x2="7.05" y2="7.05"/>
+    <line x1="16.95" y1="16.95" x2="18.72" y2="18.72"/>
+    <line x1="18.72" y1="5.28" x2="16.95" y2="7.05"/>
+    <line x1="7.05" y1="16.95" x2="5.28" y2="18.72"/>
+  </svg>
+`;
+
+function updateModeIcon() {
   const isDark = document.body.classList.contains("dark");
-  modeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+  modeBtn.innerHTML = isDark ? SUN_SVG : HALF_MOON_SVG;
+  modeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  modeBtn.setAttribute("title", isDark ? "Light Mode" : "Dark Mode");
 }
 
 if (localStorage.getItem("spaDark") === "true") {
   document.body.classList.add("dark");
 }
-updateModeText();
+updateModeIcon();
 
 modeBtn.addEventListener("click", () => {
   document.body.classList.toggle("dark");
   localStorage.setItem("spaDark", document.body.classList.contains("dark"));
-  updateModeText();
+  updateModeIcon();
 });
 
-// 3. Log in / Create Account modal & session state
+// 5. Log in / Create Account screen & session state
 const authModal = document.getElementById("authModal");
 const loginBtn = document.getElementById("loginBtn");
 const registerBtn = document.getElementById("registerBtn");
@@ -63,6 +139,8 @@ function openLogin() {
   loginForm.style.display = "flex";
   createForm.style.display = "none";
   authModal.style.display = "flex";
+  mainHeader.classList.remove("header-hidden");
+  document.body.style.overflow = "hidden";
 }
 
 function openCreate() {
@@ -73,20 +151,20 @@ function openCreate() {
   createForm.style.display = "flex";
   loginForm.style.display = "none";
   authModal.style.display = "flex";
+  mainHeader.classList.remove("header-hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeAuth() {
+  authModal.style.display = "none";
+  document.body.style.overflow = "";
 }
 
 loginBtn.addEventListener("click", openLogin);
 registerBtn.addEventListener("click", openCreate);
 showLoginTab.addEventListener("click", openLogin);
 showCreateTab.addEventListener("click", openCreate);
-
-backHomeBtn.addEventListener("click", () => {
-  authModal.style.display = "none";
-});
-
-authModal.addEventListener("click", (e) => {
-  if (e.target === authModal) authModal.style.display = "none";
-});
+backHomeBtn.addEventListener("click", closeAuth);
 
 createForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -128,7 +206,7 @@ loginForm.addEventListener("submit", (e) => {
 
   localStorage.setItem("spaCurrentUser", JSON.stringify(user));
   loginForm.reset();
-  authModal.style.display = "none";
+  closeAuth();
   syncAuthUI();
 });
 
@@ -137,7 +215,7 @@ logoutBtn.addEventListener("click", () => {
   syncAuthUI();
 });
 
-// 4. Live search filter on Campus Notices
+// 6. Live search filter on Campus Notices
 const noticeSearch = document.getElementById("noticeSearch");
 const noticesContainer = document.querySelector(".notices");
 
@@ -154,7 +232,7 @@ noticeSearch.addEventListener("input", () => {
   });
 });
 
-// 5. Add new notice from the "Post a Notice" form
+// 7. Add new notice from the "Post a Notice" form
 const noticeForm = document.getElementById("noticeForm");
 
 noticeForm.addEventListener("submit", (e) => {
