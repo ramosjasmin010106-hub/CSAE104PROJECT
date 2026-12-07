@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Campus Notices Board of Saint Philomene of Alcala, Inc.">
     <title>Saint Philomene of Alcala, Inc. — Campus Notices</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -12,19 +15,17 @@
 
     <!-- 2-Second Splash Screen -->
     <div id="splashScreen" class="splash">
-        <div class="splash-top-banner">
-            <span>SAINT PHILOMENE OF ALCALA, INC.</span>
-            <small>ALCALA, CAGAYAN &bull; SINCE 1950</small>
-        </div>
-
         <div class="splash-hero">
-            <img src="SPA LOGO.jpg" alt="Saint Philomene of Alcala, Inc. Official Seal" class="splash-logo">
-            <h2>Saint Philomene of Alcala, Inc.</h2>
-            <p>Alcala, Cagayan &mdash; Campus Notices Board</p>
+            <div class="splash-ring">
+                <img src="SPA LOGO.jpg" alt="Saint Philomene of Alcala, Inc. Official Seal" class="splash-logo">
+            </div>
+            <span class="splash-kicker">Saint Philomene of Alcala, Inc.</span>
+            <h2>Campus Notices</h2>
+            <p>Alcala, Cagayan &bull; Since 1950</p>
         </div>
     </div>
 
-    <!-- HEADER AND NAVIGATION WITH CAMPUS BACKGROUND -->
+    <!-- HEADER AND NAVIGATION -->
     <header id="mainHeader">
         <div class="brand-group">
             <img src="SPA LOGO.jpg" alt="Saint Philomene of Alcala, Inc. Official Seal" class="header-logo">
@@ -36,7 +37,7 @@
 
         <nav aria-label="Main">
             <ul>
-                <li><a href="#top" id="homeLink">Home</a></li>
+                <li><a href="#home" id="homeLink" class="active-nav">Home</a></li>
                 <li><a href="#notices">Notices</a></li>
                 <li><a href="#deadlines">Deadlines</a></li>
                 <li><a href="#submit">Post a Notice</a></li>
@@ -51,25 +52,84 @@
         </div>
     </header>
 
+    <!-- HOME PAGE SECTION -->
+    <section id="home" class="home-section">
+        <div class="home-card">
+            <div class="home-grid">
+                <figure class="home-photo-box">
+                    <div class="photo-frame">
+                        <img src="skul.webp" alt="Saint Philomene of Alcala, Inc. Campus Grounds and Students" class="home-photo">
+                    </div>
+                </figure>
+
+                <div class="home-content">
+                    <span class="home-pill">Official Campus Portal &bull; Alcala, Cagayan</span>
+                    <h2>Welcome, Philomenians!</h2>
+                    <p>
+                        Stay connected with official school announcements, academic updates, campus activities, and important deadlines at Saint Philomene of Alcala, Inc.
+                    </p>
+                    <div class="home-actions">
+                        <a href="#notices" class="home-btn-primary">Browse Campus Notices</a>
+                        <a href="#submit" class="home-btn-secondary">Post an Announcement</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-highlights">
+                <div class="highlight-item">
+                    <span class="highlight-label">01 &bull; Academic Excellence</span>
+                    <p>Nurturing holistic values and quality education in Alcala, Cagayan since 1950.</p>
+                </div>
+                <div class="highlight-item">
+                    <span class="highlight-label">02 &bull; Campus Updates</span>
+                    <p>Timely notices for extended library hours, shuttle routes, and student clubs.</p>
+                </div>
+                <div class="highlight-item">
+                    <span class="highlight-label">03 &bull; Key Deadlines</span>
+                    <p>Quick reference for enrollment cutoffs, contest sign-ups, and book returns.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- MAIN CONTENT -->
     <main>
 
-        <!-- CAMPUS NOTICES -->
-        <section id="notices">
+        <!-- CAMPUS BULLETIN BOARD -->
+        <section id="notices" class="bulletin-board">
 
-            <div class="section-header">
-                <h2>Campus Notices</h2>
-                <input
-                    type="search"
-                    id="noticeSearch"
-                    class="search-input"
-                    placeholder="Filter notices by title or category..."
-                    aria-label="Filter notices">
+            <div class="bulletin-top-bar">
+                <div class="section-header">
+                    <div>
+                        <span class="section-eyebrow">Official School Bulletin</span>
+                        <h2>Campus Notices</h2>
+                    </div>
+                    <input
+                        type="search"
+                        id="noticeSearch"
+                        class="search-input"
+                        placeholder="Filter notices by title or category..."
+                        aria-label="Filter notices">
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-pills" aria-label="Quick category filter">
+                        <button type="button" class="filter-pill active" data-category="all">All</button>
+                        <button type="button" class="filter-pill" data-category="Academic">Academic</button>
+                        <button type="button" class="filter-pill" data-category="Transport">Transport</button>
+                        <button type="button" class="filter-pill" data-category="Arts">Arts</button>
+                        <button type="button" class="filter-pill" data-category="Technology">Technology</button>
+                        <button type="button" class="filter-pill" data-category="Announcement">Announcement</button>
+                        <button type="button" class="filter-pill" data-category="Students">Students</button>
+                    </div>
+                    <span id="filterStatus" class="filter-status" aria-live="polite">Showing all 6 notices</span>
+                </div>
             </div>
 
             <div class="notices">
 
                 <article class="notice">
+                    <span class="notice-pin" aria-hidden="true"></span>
                     <h3>Library Hours Extended</h3>
                     <p class="meta">
                         <time datetime="2026-10-12">12 October 2026</time>
@@ -82,6 +142,7 @@
                 </article>
 
                 <article class="notice">
+                    <span class="notice-pin" aria-hidden="true"></span>
                     <h3>New Campus Shuttle Route</h3>
                     <p class="meta">
                         <time datetime="2026-10-14">14 October 2026</time>
@@ -94,6 +155,7 @@
                 </article>
 
                 <article class="notice">
+                    <span class="notice-pin" aria-hidden="true"></span>
                     <h3>Student Art Exhibition Opens</h3>
                     <p class="meta">
                         <time datetime="2026-10-16">16 October 2026</time>
@@ -106,6 +168,7 @@
                 </article>
 
                 <article class="notice">
+                    <span class="notice-pin" aria-hidden="true"></span>
                     <h3>Programming Competition</h3>
                     <p class="meta">
                         <time datetime="2026-10-18">18 October 2026</time>
@@ -118,6 +181,7 @@
                 </article>
 
                 <article class="notice">
+                    <span class="notice-pin" aria-hidden="true"></span>
                     <h3>Wi-Fi Maintenance</h3>
                     <p class="meta">
                         <time datetime="2026-10-20">20 October 2026</time>
@@ -130,6 +194,7 @@
                 </article>
 
                 <article class="notice">
+                    <span class="notice-pin" aria-hidden="true"></span>
                     <h3>Student Organization Registration</h3>
                     <p class="meta">
                         <time datetime="2026-10-22">22 October 2026</time>
@@ -146,6 +211,7 @@
 
         <!-- POST A NOTICE -->
         <section id="submit">
+            <span class="section-eyebrow">Submit Announcement</span>
             <h2>Post a Notice</h2>
 
             <form id="noticeForm" action="#" method="post">
@@ -204,50 +270,63 @@
 
     </main>
 
-    <!-- SIDEBAR -->
+    <!-- AESTHETIC SCHEDULE SIDEBAR -->
     <aside id="deadlines">
 
-        <h2>Upcoming Deadlines</h2>
+        <div class="aside-card">
+            <div class="schedule-header">
+                <div>
+                    <span class="section-eyebrow">Academic Calendar</span>
+                    <h2>Upcoming Deadlines</h2>
+                </div>
+                <span class="schedule-badge">This Month</span>
+            </div>
 
-        <table>
-            <caption>Deadlines This Month</caption>
+            <div class="schedule-list" role="list">
+                <div class="schedule-item" role="listitem">
+                    <div class="date-stamp">
+                        <span class="date-day">20</span>
+                        <span class="date-month">JAN</span>
+                    </div>
+                    <div class="schedule-info">
+                        <strong>Enrolment Ends</strong>
+                        <span>Registrar &amp; Admissions Office</span>
+                    </div>
+                </div>
 
-            <thead>
-                <tr>
-                    <th scope="col">Activity</th>
-                    <th scope="col">Date</th>
-                </tr>
-            </thead>
+                <div class="schedule-item" role="listitem">
+                    <div class="date-stamp">
+                        <span class="date-day">25</span>
+                        <span class="date-month">JAN</span>
+                    </div>
+                    <div class="schedule-info">
+                        <strong>Programming Contest Registration</strong>
+                        <span>Computer Laboratory &amp; IT Club</span>
+                    </div>
+                </div>
 
-            <tbody>
-                <tr>
-                    <td>Enrolment Ends</td>
-                    <td>20 January</td>
-                </tr>
-
-                <tr>
-                    <td>Programming Contest Registration</td>
-                    <td>25 January</td>
-                </tr>
-
-                <tr>
-                    <td>Library Book Return</td>
-                    <td>28 January</td>
-                </tr>
-            </tbody>
-        </table>
+                <div class="schedule-item" role="listitem">
+                    <div class="date-stamp">
+                        <span class="date-day">28</span>
+                        <span class="date-month">JAN</span>
+                    </div>
+                    <div class="schedule-info">
+                        <strong>Library Book Return</strong>
+                        <span>Main Campus Library Desk</span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
     </aside>
 
     <!-- FOOTER -->
     <footer>
-        <p>
-            Saint Philomene of Alcala, Inc.
-        </p>
-        <p>&copy; 2026 Campus Notices</p>
+        <p class="footer-brand">Saint Philomene of Alcala, Inc.</p>
+        <p>&copy; 2026 Campus Notices &bull; Alcala, Cagayan</p>
     </footer>
 
-    <!-- Log In / Create Account Screen (Plain Background) -->
+    <!-- Log In / Create Account Screen -->
     <div id="authModal" class="modal">
         <div class="modal-box">
             <div class="modal-top">

@@ -16,12 +16,52 @@ document.querySelectorAll("button, nav a").forEach((el) => {
   el.addEventListener("pointercancel", clearClicked);
 });
 
-// 3. Facebook-style auto-hide / auto-show header on scroll
+// 3. Auto-hide / auto-show header on scroll + Scroll-synced active navigation
 const mainHeader = document.getElementById("mainHeader");
+const navLinks = document.querySelectorAll("nav a");
+const homeLink = document.getElementById("homeLink");
+const homeSection = document.getElementById("home");
+const trackedSections = ["home", "notices", "deadlines", "submit"]
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
+
 let lastScrollY = window.scrollY;
 let scrollTicking = false;
+let isProgrammaticScroll = false;
+let programmaticTimer = null;
 
-function handleHeaderScroll() {
+function setActiveNavById(sectionId) {
+  navLinks.forEach((link) => {
+    const hrefId = link.getAttribute("href")?.replace("#", "");
+    link.classList.toggle("active-nav", hrefId === sectionId);
+  });
+}
+
+function syncActiveNavOnScroll() {
+  if (isProgrammaticScroll || !trackedSections.length) return;
+
+  const nearBottom =
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+
+  if (nearBottom) {
+    setActiveNavById("submit");
+    return;
+  }
+
+  const headerOffset = (mainHeader?.offsetHeight || 114) + 56;
+  let currentSectionId = trackedSections[0].id;
+
+  trackedSections.forEach((section) => {
+    const rect = section.getBoundingClientRect();
+    if (rect.top <= headerOffset) {
+      currentSectionId = section.id;
+    }
+  });
+
+  setActiveNavById(currentSectionId);
+}
+
+function handleScroll() {
   const currentScrollY = window.scrollY;
   const authOpen = document.getElementById("authModal")?.style.display === "flex";
 
@@ -33,6 +73,8 @@ function handleHeaderScroll() {
     mainHeader.classList.remove("header-hidden");
   }
 
+  syncActiveNavOnScroll();
+
   lastScrollY = Math.max(0, currentScrollY);
   scrollTicking = false;
 }
@@ -41,24 +83,46 @@ window.addEventListener(
   "scroll",
   () => {
     if (!scrollTicking) {
-      window.requestAnimationFrame(handleHeaderScroll);
+      window.requestAnimationFrame(handleScroll);
       scrollTicking = true;
     }
   },
   { passive: true }
 );
 
-// Home link scrolls cleanly to top and ensures header is visible
-const homeLink = document.getElementById("homeLink");
-if (homeLink) {
+navLinks.forEach((link) => {
+  link.addEventListener("click", () => {
+    const hrefId = link.getAttribute("href")?.replace("#", "");
+    if (!hrefId) return;
+
+    setActiveNavById(hrefId);
+    isProgrammaticScroll = true;
+    clearTimeout(programmaticTimer);
+    programmaticTimer = setTimeout(() => {
+      isProgrammaticScroll = false;
+      syncActiveNavOnScroll();
+    }, 650);
+  });
+});
+
+if (homeLink && homeSection) {
   homeLink.addEventListener("click", (e) => {
     e.preventDefault();
     mainHeader.classList.remove("header-hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setActiveNavById("home");
+    isProgrammaticScroll = true;
+    clearTimeout(programmaticTimer);
+    programmaticTimer = setTimeout(() => {
+      isProgrammaticScroll = false;
+      syncActiveNavOnScroll();
+    }, 650);
+    homeSection.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
 
-// 4. Dark / Light mode toggle (Half-moon in Light Mode, Sun in Dark Mode)
+syncActiveNavOnScroll();
+
+// 4. Dark / Light mode toggle
 const modeBtn = document.getElementById("modeBtn");
 
 const HALF_MOON_SVG = `
@@ -215,24 +279,60 @@ logoutBtn.addEventListener("click", () => {
   syncAuthUI();
 });
 
-// 6. Live search filter on Campus Notices
+// 6. Live search + quick category filter on Campus Bulletin
 const noticeSearch = document.getElementById("noticeSearch");
 const noticesContainer = document.querySelector(".notices");
+const filterPills = document.querySelectorAll(".filter-pill");
+const filterStatus = document.getElementById("filterStatus");
+let selectedCategory = "all";
 
-noticeSearch.addEventListener("input", () => {
+function applyNoticeFilters(shouldScroll = false) {
   const query = noticeSearch.value.trim().toLowerCase();
   const cards = noticesContainer.querySelectorAll(".notice");
+  let visibleCount = 0;
 
   cards.forEach((card) => {
     const title = card.querySelector("h3")?.textContent.toLowerCase() ?? "";
     const tag = card.querySelector(".tag")?.textContent.toLowerCase() ?? "";
     const body = card.querySelector("p:last-of-type")?.textContent.toLowerCase() ?? "";
-    const matches = title.includes(query) || tag.includes(query) || body.includes(query);
-    card.style.display = matches ? "" : "none";
+
+    const matchesCategory =
+      selectedCategory === "all" || tag === selectedCategory.toLowerCase();
+    const matchesSearch =
+      title.includes(query) || tag.includes(query) || body.includes(query);
+
+    const isVisible = matchesCategory && matchesSearch;
+    card.style.display = isVisible ? "" : "none";
+    if (isVisible) visibleCount++;
+  });
+
+  if (filterStatus) {
+    const label = selectedCategory === "all" ? "all categories" : selectedCategory;
+    filterStatus.textContent =
+      visibleCount === 0
+        ? `No pinned notices in ${label}`
+        : `Showing ${visibleCount} ${visibleCount === 1 ? "notice" : "notices"} (${label})`;
+  }
+
+  if (shouldScroll && noticesContainer) {
+    noticesContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+noticeSearch.addEventListener("input", () => applyNoticeFilters(false));
+
+filterPills.forEach((pill) => {
+  pill.addEventListener("click", () => {
+    filterPills.forEach((p) => p.classList.remove("active"));
+    pill.classList.add("active");
+    selectedCategory = pill.dataset.category || "all";
+    applyNoticeFilters(true);
   });
 });
 
-// 7. Add new notice from the "Post a Notice" form
+applyNoticeFilters(false);
+
+// 7. Add new notice from the "Post a Notice" form (with bulletin pin)
 const noticeForm = document.getElementById("noticeForm");
 
 noticeForm.addEventListener("submit", (e) => {
@@ -254,6 +354,7 @@ noticeForm.addEventListener("submit", (e) => {
   const article = document.createElement("article");
   article.className = "notice";
   article.innerHTML = `
+    <span class="notice-pin" aria-hidden="true"></span>
     <h3></h3>
     <p class="meta">
       <time datetime="${rawDate}">${formattedDate}</time>
@@ -268,4 +369,5 @@ noticeForm.addEventListener("submit", (e) => {
 
   noticesContainer.prepend(article);
   noticeForm.reset();
+  applyNoticeFilters(false);
 });
